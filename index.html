@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add to Calendar Link Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --teal:#007c89;
+    --teal-dark:#005f69;
+    --teal-tint:#eaf4f5;
+    --crimson:#ea0546;
+    --blue:#2baadf;
+    --ink:#121212;
+    --muted:#565656;
+    --line:#d9dddd;
+    --bg:#f5f7f7;
+    --card:#ffffff;
+    --focus:#ea0546;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    border-top:5px solid var(--teal);
+    background:var(--bg);
+    color:var(--ink);
+    font-family:Figtree,Aptos,"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px;
+    line-height:1.5;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:2rem 1.25rem 4rem}
+  .brandbar{display:flex;height:4px;margin-bottom:1.75rem;border-radius:2px;overflow:hidden}
+  .brandbar i{flex:1}
+  .brandbar i:nth-child(1){background:var(--teal)}
+  .brandbar i:nth-child(2){background:var(--blue)}
+  .brandbar i:nth-child(3){background:var(--crimson)}
+  .eyebrow{text-transform:uppercase;letter-spacing:.09em;font-size:.72rem;font-weight:700;color:var(--teal);margin:0 0 .4rem}
+  h1{font-size:1.75rem;line-height:1.2;margin:0 0 .4rem;font-weight:700;letter-spacing:-.01em}
+  .sub{color:var(--muted);margin:0 0 2rem;max-width:62ch}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1.5rem;margin-bottom:1.5rem}
+  .card h2{font-size:.82rem;margin:0 0 1.1rem;padding-bottom:.55rem;border-bottom:2px solid var(--teal-tint);
+    text-transform:uppercase;letter-spacing:.06em;color:var(--teal-dark)}
+  .grid{display:grid;gap:1rem}
+  @media(min-width:640px){
+    .grid.two{grid-template-columns:1fr 1fr}
+    .grid.three{grid-template-columns:1fr 1fr 1fr}
+  }
+  label{display:block;font-weight:600;font-size:.9rem;margin-bottom:.3rem}
+  .hint{font-weight:400;color:var(--muted);font-size:.85rem}
+  input[type=text],input[type=date],input[type=time],input[type=url],select,textarea{
+    width:100%;padding:.55rem .65rem;border:1px solid var(--line);border-radius:6px;
+    font:inherit;background:#fff;color:var(--ink);
+  }
+  textarea{min-height:5.5rem;resize:vertical}
+  input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
+    outline:3px solid var(--focus);outline-offset:2px;
+  }
+  .checkrow{display:flex;align-items:center;gap:.5rem;margin-top:.4rem}
+  .checkrow input{width:1.05rem;height:1.05rem;margin:0}
+  .checkrow label{margin:0;font-weight:400}
+  .out{display:grid;gap:.75rem}
+  .linkrow{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.75rem;border:1px solid var(--line);
+    border-left:4px solid var(--teal);border-radius:8px;background:#fbfdfd}
+  .linkrow .name{font-weight:600;min-width:8.5rem}
+  .linkrow .spacer{flex:1}
+  button,.btn{
+    font:inherit;font-weight:600;cursor:pointer;border-radius:6px;
+    border:1px solid var(--teal);background:var(--teal);color:#fff;
+    padding:.45rem .9rem;text-decoration:none;display:inline-block;
+  }
+  button:hover,.btn:hover{background:var(--teal-dark);border-color:var(--teal-dark)}
+  button.ghost{background:#fff;color:var(--teal)}
+  button.ghost:hover{background:#eef4f4;color:var(--teal-dark)}
+  button[disabled]{opacity:.45;cursor:not-allowed}
+  .snippet{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;min-height:7rem}
+  .note{font-size:.88rem;color:var(--muted);margin:.75rem 0 0}
+  .status{min-height:1.4rem;font-size:.9rem;color:var(--teal-dark);font-weight:600;margin:1rem 0 0}
+  .err{color:var(--crimson)}
+  .preview{font-size:.92rem;background:var(--teal-tint);border:1px solid #cfe4e6;border-left:4px solid var(--teal);
+    border-radius:8px;padding:.9rem 1rem;margin-bottom:1.25rem;color:var(--ink)}
+  .preview strong{display:block;font-size:1.05rem;margin-bottom:.15rem}
+  footer{color:var(--muted);font-size:.85rem;border-top:2px solid var(--teal-tint);padding-top:1rem;margin-top:2rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brandbar" aria-hidden="true"><i></i><i></i><i></i></div>
+  <p class="eyebrow">Jerome Foundation</p>
+  <h1>Add to Calendar Link Generator</h1>
+  <p class="sub">Enter an event once. Get links for Google Calendar, Outlook and Yahoo, a downloadable .ics file, and ready-to-paste HTML for an email or web page. Everything happens in your browser; nothing is sent anywhere.</p>
+
+  <form class="card" id="form" novalidate>
+    <h2>Event details</h2>
+    <div class="grid">
+      <div>
+        <label for="title">Event name <span class="hint">(required)</span></label>
+        <input type="text" id="title" required autocomplete="off">
+      </div>
+      <div>
+        <label for="location">Location <span class="hint">Zoom link, venue, or address</span></label>
+        <input type="text" id="location" autocomplete="off" placeholder="https://zoom.us/j/...">
+      </div>
+    </div>
+
+    <div class="grid three" style="margin-top:1rem">
+      <div>
+        <label for="startDate">Start date</label>
+        <input type="date" id="startDate" required>
+      </div>
+      <div>
+        <label for="startTime">Start time</label>
+        <input type="time" id="startTime" value="10:00">
+      </div>
+      <div>
+        <label for="tz">Time zone</label>
+        <select id="tz">
+          <option value="America/Chicago" selected>Central (America/Chicago)</option>
+          <option value="America/New_York">Eastern (America/New_York)</option>
+          <option value="America/Denver">Mountain (America/Denver)</option>
+          <option value="America/Phoenix">Arizona (America/Phoenix)</option>
+          <option value="America/Los_Angeles">Pacific (America/Los_Angeles)</option>
+          <option value="Europe/Paris">Central European (Europe/Paris)</option>
+          <option value="UTC">UTC</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid three" style="margin-top:1rem">
+      <div>
+        <label for="endDate">End date</label>
+        <input type="date" id="endDate">
+      </div>
+      <div>
+        <label for="endTime">End time</label>
+        <input type="time" id="endTime" value="11:00">
+      </div>
+      <div>
+        <label for="dur">Quick duration</label>
+        <select id="dur">
+          <option value="">Set end time manually</option>
+          <option value="30">30 minutes</option>
+          <option value="60" selected>1 hour</option>
+          <option value="90">90 minutes</option>
+          <option value="120">2 hours</option>
+          <option value="180">3 hours</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="checkrow" style="margin-top:1rem">
+      <input type="checkbox" id="allday">
+      <label for="allday">All-day event (ignores the times above)</label>
+    </div>
+
+    <div style="margin-top:1rem">
+      <label for="notes">Notes <span class="hint">shown in the calendar event description; plain text</span></label>
+      <textarea id="notes"></textarea>
+    </div>
+
+    <div style="margin-top:1rem">
+      <label for="url">Event URL <span class="hint">optional; appended to the notes</span></label>
+      <input type="url" id="url" placeholder="https://www.jeromefdn.org/...">
+    </div>
+  </form>
+
+  <div class="card">
+    <h2>Links</h2>
+    <div class="preview" id="preview" aria-live="polite"></div>
+    <div class="out">
+      <div class="linkrow">
+        <span class="name">Google Calendar</span>
+        <a class="btn" id="openGoogle" href="#" target="_blank" rel="noopener">Open</a>
+        <button type="button" class="ghost" data-copy="google">Copy link</button>
+      </div>
+      <div class="linkrow">
+        <span class="name">Outlook / Microsoft 365</span>
+        <a class="btn" id="openOutlook" href="#" target="_blank" rel="noopener">Open</a>
+        <button type="button" class="ghost" data-copy="outlook">Copy link</button>
+      </div>
+      <div class="linkrow">
+        <span class="name">Yahoo Calendar</span>
+        <a class="btn" id="openYahoo" href="#" target="_blank" rel="noopener">Open</a>
+        <button type="button" class="ghost" data-copy="yahoo">Copy link</button>
+      </div>
+      <div class="linkrow">
+        <span class="name">Apple / .ics file</span>
+        <button type="button" id="dlIcs">Download .ics</button>
+        <span class="spacer"></span>
+        <span class="hint">Attach this to an email or upload it to the website</span>
+      </div>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <p class="note">Apple Calendar has no add-by-link option. Attach the .ics file to the message, or host it and link to the file. Outlook desktop and Apple both read .ics, so one file covers everyone who does not use the web links.</p>
+  </div>
+
+  <div class="card">
+    <h2>Paste into an email or web page</h2>
+    <label for="snippet">HTML snippet <span class="hint">works in Mailchimp's code block and on the Drupal site</span></label>
+    <textarea class="snippet" id="snippet" readonly></textarea>
+    <p style="margin-top:.75rem"><button type="button" class="ghost" data-copy="snippet">Copy HTML</button></p>
+    <p class="note">The .ics file is not included in the snippet, because an .ics has to live somewhere as a file. Upload it first, then paste its address into the snippet where it says <code>ICS_FILE_URL</code>.</p>
+  </div>
+
+  <footer>Built for Jerome Foundation staff. Runs entirely in the browser; no event details leave this page until someone clicks a calendar link.</footer>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var ids = ['title','location','startDate','startTime','endDate','endTime','tz','notes','url','allday','dur'];
+  var links = { google:'', outlook:'', yahoo:'', snippet:'' };
+  var icsText = '';
+
+  function pad(n){ return (n<10?'0':'')+n; }
+
+  function tzOffsetMs(date, tz){
+    var dtf = new Intl.DateTimeFormat('en-US',{timeZone:tz,hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    var p = {};
+    dtf.formatToParts(date).forEach(function(x){ p[x.type]=x.value; });
+    var asUTC = Date.UTC(+p.year, +p.month-1, +p.day, (+p.hour)%24, +p.minute, +p.second);
+    return asUTC - date.getTime();
+  }
+
+  // Convert a wall-clock time in tz to the true UTC instant.
+  function wallToUTC(y,m,d,h,mi,tz){
+    var guess = Date.UTC(y,m-1,d,h,mi,0);
+    var off = tzOffsetMs(new Date(guess), tz);
+    var ts = guess - off;
+    off = tzOffsetMs(new Date(ts), tz);
+    return new Date(guess - off);
+  }
+
+  function utcStamp(dt){
+    return dt.getUTCFullYear()+pad(dt.getUTCMonth()+1)+pad(dt.getUTCDate())+'T'+
+           pad(dt.getUTCHours())+pad(dt.getUTCMinutes())+'00Z';
+  }
+  function dateStamp(y,m,d){ return ''+y+pad(m)+pad(d); }
+
+  function parseDate(v){
+    var p = (v||'').split('-');
+    if(p.length!==3) return null;
+    return {y:+p[0], m:+p[1], d:+p[2]};
+  }
+  function parseTime(v){
+    var p = (v||'').split(':');
+    if(p.length<2) return null;
+    return {h:+p[0], mi:+p[1]};
+  }
+  function addDays(y,m,d,n){
+    var dt = new Date(Date.UTC(y,m-1,d));
+    dt.setUTCDate(dt.getUTCDate()+n);
+    return {y:dt.getUTCFullYear(), m:dt.getUTCMonth()+1, d:dt.getUTCDate()};
+  }
+
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function icsEsc(s){
+    return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+  }
+  function fold(line){
+    if(line.length<=73) return line;
+    var out = line.slice(0,73), rest = line.slice(73);
+    while(rest.length){ out += '\r\n ' + rest.slice(0,72); rest = rest.slice(72); }
+    return out;
+  }
+
+  function readForm(){
+    var allday = $('allday').checked;
+    var sd = parseDate($('startDate').value);
+    var ed = parseDate($('endDate').value) || sd;
+    var st = parseTime($('startTime').value) || {h:9,mi:0};
+    var et = parseTime($('endTime').value) || {h:10,mi:0};
+    var tz = $('tz').value;
+    var notes = $('notes').value.trim();
+    var url = $('url').value.trim();
+    if(url) notes = notes ? notes + '\n\n' + url : url;
+    return {
+      title: $('title').value.trim(),
+      location: $('location').value.trim(),
+      notes: notes,
+      tz: tz, allday: allday, sd: sd, ed: ed, st: st, et: et,
+      valid: !!($('title').value.trim() && sd)
+    };
+  }
+
+  function build(){
+    var e = readForm();
+    var status = $('status');
+    var preview = $('preview');
+
+    if(!e.valid){
+      preview.innerHTML = '<span class="hint">Enter an event name and a start date to generate links.</span>';
+      setEnabled(false);
+      links = {google:'',outlook:'',yahoo:'',snippet:''};
+      icsText = '';
+      $('snippet').value = '';
+      return;
+    }
+
+    var gDates, icsStart, icsEnd, startUTC, endUTC, previewWhen;
+
+    if(e.allday){
+      var endExcl = addDays(e.ed.y, e.ed.m, e.ed.d, 1);
+      gDates = dateStamp(e.sd.y,e.sd.m,e.sd.d) + '/' + dateStamp(endExcl.y,endExcl.m,endExcl.d);
+      icsStart = 'DTSTART;VALUE=DATE:' + dateStamp(e.sd.y,e.sd.m,e.sd.d);
+      icsEnd   = 'DTEND;VALUE=DATE:' + dateStamp(endExcl.y,endExcl.m,endExcl.d);
+      startUTC = wallToUTC(e.sd.y,e.sd.m,e.sd.d,0,0,e.tz);
+      endUTC   = wallToUTC(endExcl.y,endExcl.m,endExcl.d,0,0,e.tz);
+      previewWhen = fmtDate(e.sd) + (sameDay(e.sd,e.ed) ? '' : ' through ' + fmtDate(e.ed)) + ', all day';
+    } else {
+      startUTC = wallToUTC(e.sd.y,e.sd.m,e.sd.d,e.st.h,e.st.mi,e.tz);
+      endUTC   = wallToUTC(e.ed.y,e.ed.m,e.ed.d,e.et.h,e.et.mi,e.tz);
+      if(endUTC <= startUTC){
+        status.textContent = 'The end time is not after the start time. Links will be wrong until that is fixed.';
+        status.className = 'status err';
+      } else if(status.className === 'status err'){
+        status.textContent = ''; status.className = 'status';
+      }
+      gDates = utcStamp(startUTC) + '/' + utcStamp(endUTC);
+      icsStart = 'DTSTART:' + utcStamp(startUTC);
+      icsEnd   = 'DTEND:' + utcStamp(endUTC);
+      previewWhen = fmtDate(e.sd) + ', ' + fmtTime(e.st) + ' to ' + fmtTime(e.et) + ' ' + tzLabel(e.tz, startUTC);
+    }
+
+    // Google
+    var g = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+      + '&text=' + encodeURIComponent(e.title)
+      + '&dates=' + gDates
+      + (e.notes ? '&details=' + encodeURIComponent(e.notes) : '')
+      + (e.location ? '&location=' + encodeURIComponent(e.location) : '')
+      + '&ctz=' + encodeURIComponent(e.tz);
+    links.google = g;
+
+    // Outlook / Microsoft 365
+    var o = 'https://outlook.office.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent'
+      + '&subject=' + encodeURIComponent(e.title)
+      + '&startdt=' + encodeURIComponent(startUTC.toISOString())
+      + '&enddt=' + encodeURIComponent(endUTC.toISOString())
+      + (e.notes ? '&body=' + encodeURIComponent(e.notes) : '')
+      + (e.location ? '&location=' + encodeURIComponent(e.location) : '')
+      + (e.allday ? '&allday=true' : '');
+    links.outlook = o;
+
+    // Yahoo
+    var y = 'https://calendar.yahoo.com/?v=60&view=d&type=20'
+      + '&title=' + encodeURIComponent(e.title)
+      + (e.allday ? '&st=' + gDates.split('/')[0] + '&et=' + gDates.split('/')[1] + '&dur=allday'
+                  : '&st=' + utcStamp(startUTC) + '&et=' + utcStamp(endUTC))
+      + (e.notes ? '&desc=' + encodeURIComponent(e.notes) : '')
+      + (e.location ? '&in_loc=' + encodeURIComponent(e.location) : '');
+    links.yahoo = y;
+
+    // ICS
+    var uid = 'jf-' + Date.now() + '-' + Math.random().toString(36).slice(2,9) + '@jeromefdn.org';
+    var lines = [
+      'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Jerome Foundation//Add to Calendar//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',
+      'BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+utcStamp(new Date()),
+      icsStart, icsEnd,
+      fold('SUMMARY:' + icsEsc(e.title))
+    ];
+    if(e.location) lines.push(fold('LOCATION:' + icsEsc(e.location)));
+    if(e.notes) lines.push(fold('DESCRIPTION:' + icsEsc(e.notes)));
+    lines.push('END:VEVENT','END:VCALENDAR');
+    icsText = lines.join('\r\n') + '\r\n';
+
+    // Snippet
+    links.snippet =
+      '<p style="margin:16px 0;font-family:Figtree,Aptos,Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;">\n' +
+      '  <strong>Add to your calendar:</strong><br>\n' +
+      '  <a href="' + esc(g) + '" style="color:#007c89;">Google Calendar</a> &nbsp;|&nbsp;\n' +
+      '  <a href="' + esc(o) + '" style="color:#007c89;">Outlook</a> &nbsp;|&nbsp;\n' +
+      '  <a href="ICS_FILE_URL" style="color:#007c89;">Apple Calendar (.ics)</a>\n' +
+      '</p>';
+    $('snippet').value = links.snippet;
+
+    $('openGoogle').href = g;
+    $('openOutlook').href = o;
+    $('openYahoo').href = y;
+
+    preview.innerHTML = '<strong>' + esc(e.title) + '</strong>' +
+      esc(previewWhen) + (e.location ? '<br>' + esc(e.location) : '');
+
+    setEnabled(true);
+  }
+
+  function setEnabled(on){
+    ['dlIcs'].forEach(function(id){ $(id).disabled = !on; });
+    document.querySelectorAll('button[data-copy]').forEach(function(b){ b.disabled = !on; });
+    ['openGoogle','openOutlook','openYahoo'].forEach(function(id){
+      $(id).setAttribute('aria-disabled', on ? 'false' : 'true');
+      $(id).style.opacity = on ? '1' : '.45';
+      $(id).style.pointerEvents = on ? 'auto' : 'none';
+    });
+  }
+
+  function sameDay(a,b){ return a && b && a.y===b.y && a.m===b.m && a.d===b.d; }
+  function fmtDate(d){
+    return new Date(Date.UTC(d.y,d.m-1,d.d)).toLocaleDateString('en-US',
+      {timeZone:'UTC',weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  }
+  function fmtTime(t){
+    var h = t.h % 12; if(h===0) h = 12;
+    return h + ':' + pad(t.mi) + ' ' + (t.h<12 ? 'a.m.' : 'p.m.');
+  }
+  function tzLabel(tz, at){
+    try{
+      var p = new Intl.DateTimeFormat('en-US',{timeZone:tz,timeZoneName:'short'}).formatToParts(at);
+      for(var i=0;i<p.length;i++) if(p[i].type==='timeZoneName') return p[i].value;
+    }catch(e){}
+    return tz;
+  }
+
+  function copy(text, label){
+    var done = function(){
+      $('status').className = 'status';
+      $('status').textContent = label + ' copied to the clipboard.';
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }
+      catch(err){ $('status').className='status err'; $('status').textContent='Could not copy. Select the text and copy it manually.'; }
+      document.body.removeChild(ta);
+    }
+  }
+
+  // Wiring
+  ids.forEach(function(id){
+    var el = $(id);
+    el.addEventListener('input', onChange);
+    el.addEventListener('change', onChange);
+  });
+
+  function onChange(ev){
+    var id = ev && ev.target ? ev.target.id : '';
+    if(id === 'allday'){
+      var off = $('allday').checked;
+      ['startTime','endTime','dur'].forEach(function(x){ $(x).disabled = off; });
+    }
+    if(id === 'startDate' && !$('endDate').value){ $('endDate').value = $('startDate').value; }
+    if(id === 'startTime' || id === 'dur' || id === 'startDate'){ applyDuration(); }
+    if(id === 'endTime'){ $('dur').value = ''; }
+    build();
+  }
+
+  function applyDuration(){
+    var mins = parseInt($('dur').value, 10);
+    if(!mins) return;
+    var st = parseTime($('startTime').value);
+    var sd = parseDate($('startDate').value);
+    if(!st || !sd) return;
+    var dt = new Date(Date.UTC(sd.y, sd.m-1, sd.d, st.h, st.mi));
+    dt.setUTCMinutes(dt.getUTCMinutes() + mins);
+    $('endTime').value = pad(dt.getUTCHours()) + ':' + pad(dt.getUTCMinutes());
+    $('endDate').value = dt.getUTCFullYear() + '-' + pad(dt.getUTCMonth()+1) + '-' + pad(dt.getUTCDate());
+  }
+
+  document.querySelectorAll('button[data-copy]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var k = b.getAttribute('data-copy');
+      var labels = {google:'Google Calendar link', outlook:'Outlook link', yahoo:'Yahoo link', snippet:'HTML snippet'};
+      copy(links[k], labels[k]);
+    });
+  });
+
+  // When the page runs inside the Claude artifact viewer, downloads go through
+  // the host capability. On GitHub Pages or any plain web host, window.claude is
+  // absent and the ordinary blob download below is used instead.
+  var hostDownloads = null;
+  if(window.claude && typeof window.claude.use === 'function'){
+    try{
+      window.claude.use('downloads').then(function(d){ hostDownloads = d; }, function(){});
+    }catch(err){}
+  }
+
+  function saveIcs(name, text){
+    if(hostDownloads && typeof hostDownloads.save === 'function'){
+      return hostDownloads.save({filename: name, data: text}).then(function(){
+        $('status').className = 'status';
+        $('status').textContent = 'Downloaded ' + name;
+      }, function(){
+        $('status').className = 'status err';
+        $('status').textContent = 'The download was not saved. Try again, or copy the file contents from the browser.';
+      });
+    }
+    var blob = new Blob([text], {type:'text/calendar;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    $('status').className = 'status';
+    $('status').textContent = 'Downloaded ' + name;
+  }
+
+  $('dlIcs').addEventListener('click', function(){
+    if(!icsText) return;
+    var base = ($('title').value.trim() || 'event').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50) || 'event';
+    saveIcs(base + '.ics', icsText);
+  });
+
+  // Default to today
+  var now = new Date();
+  var today = now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+  $('startDate').value = today;
+  $('endDate').value = today;
+  build();
+})();
+</script>
+</body>
+</html>
